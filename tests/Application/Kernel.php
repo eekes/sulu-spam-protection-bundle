@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Eekes\Sulu\SpamProtectionBundle\Tests\Application;
 
+use Composer\InstalledVersions;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Eekes\Sulu\SpamProtectionBundle\EekesSuluSpamProtectionBundle;
 use Karser\Recaptcha3Bundle\KarserRecaptcha3Bundle;
@@ -59,6 +60,17 @@ class Kernel extends BaseKernel
     protected function configureContainer(ContainerConfigurator $container): void
     {
         $container->import(__DIR__.'/config/config.yaml');
+
+        // DoctrineBundle 3 removed these options and always behaves as if they were set. On
+        // DoctrineBundle 2 they still have to be switched on, or it reports a deprecation.
+        if (str_starts_with(InstalledVersions::getVersion('doctrine/doctrine-bundle') ?? '', '2.')) {
+            $container->extension('doctrine', [
+                'orm' => [
+                    'auto_generate_proxy_classes' => true,
+                    'report_fields_where_declared' => true,
+                ],
+            ]);
+        }
     }
 
     /**

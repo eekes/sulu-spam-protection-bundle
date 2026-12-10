@@ -128,7 +128,10 @@ final class EekesSuluSpamProtectionExtension extends Extension implements Prepen
     }
 
     /**
-     * @param array<array<mixed>> $configs
+     * Since Symfony 8 getExtensionConfig() is typed list<mixed>: an element may be any value the
+     * root node accepts, not only an array. The Configuration tree validates it either way.
+     *
+     * @param array<mixed> $configs
      */
     private function config(array $configs): SpamProtectionConfig
     {
